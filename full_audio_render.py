@@ -49,7 +49,7 @@ def _render_one(args: tuple[str, str, str]) -> None:
     a_samples, _ = _kokoro.create(f"ANSWER: {a_text}", voice=VOICE, speed=SPEED, lang="en-us")
     audio = np.concatenate([q_samples, silence, a_samples])
     tmp = path + ".tmp"
-    sf.write(tmp, audio, sr)
+    sf.write(tmp, audio, sr, format="WAV")
     os.rename(tmp, path)
 
 
@@ -115,8 +115,9 @@ def main():
     if not to_render:
         print("Nothing to do.")
         return
-
-    intra_threads = max(1, cpu_count() // NUM_WORKERS)
+    
+    cpu_ct = round(cpu_count() * .75) # Just to leave some extra stuff
+    intra_threads = max(1, cpu_ct // NUM_WORKERS)
     print(f"Using {NUM_WORKERS} workers, {intra_threads} ONNX threads each ({NUM_WORKERS * intra_threads} cores total).")
 
     with Pool(
